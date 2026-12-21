@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% block title %}Predict{% endblock %}
+{% block body %}
+<section class="hero">
+ <div>
+  <h1>Who should the bank call next?</h1>
+  <p class="lead">Enter what the bank knows about a customer before dialing. SmartCall estimates the chance that they will open a term deposit and says whether the call is worth its cost.</p>
+  <form method="post" class="panel fields">
+   {% for k,(label,default) in numbers.items() %}
+   <label>{{ label }}<input type="number" min="0" max="120" name="{{ k }}" value="{{ form[k] }}" required></label>
+   {% endfor %}
+   {% for k,opts in choices.items() %}
+   <label>{{ labels[k] }}<select name="{{ k }}">{% for o in opts %}<option {% if form[k]==o %}selected{% endif %}>{{ o }}</option>{% endfor %}</select></label>
+   {% endfor %}
+   <button class="go">Predict</button>
+  </form>
+ </div>
+ <aside class="panel slip" aria-live="polite">
+  {% if result and result.error %}
+   <h2>Check the form</h2><p>{{ result.error }}</p>
+  {% elif result %}
+   <h2>Chance of subscribing</h2>
+   <div class="big">{{ '%.1f' % (result.probability*100) }}%</div>
+   <div class="badge {{ result.priority|lower }}">{{ result.priority }}</div>
+   <p class="verdict">
+   {% if result.priority=='HOT' %}Call first. This customer is very likely to say yes.
+   {% elif result.priority=='WARM' %}Worth calling. The expected profit is more than the call costs.
+   {% else %}Skip for now. The expected profit is lower than the cost of the call.{% endif %}</p>
+   <div class="scale" role="img" aria-label="Probability scale">
+    <i class="seg s" style="width:{{ cutoff*100 }}%"></i><i class="seg w" style="width:{{ (hot-cutoff)*100 }}%"></i><i class="seg h" style="width:{{ (1-hot)*100 }}%"></i>
+    <em style="left:{{ [result.probability*100,99.5]|min }}%"></em>
+   </div>
+   <div class="ticks"><span style="left:{{ cutoff*100 }}%">{{ (cutoff*100)|int }}%</span><span style="left:{{ hot*100 }}%">{{ (hot*100)|int }}%</span></div>
+   <dl><dt>Main reasons</dt><dd>{{ result.reasons }}</dd></dl>
+  {% else %}
+   <h2>Result</h2>
+   <p>Fill in the customer details and press Predict. The chance, the priority group and the main reasons will appear here.</p>
+   <p class="small">Priority rule: a call costs Rs {{ cost }} and a deposit earns Rs {{ profit }}, so a customer is worth calling when the chance is at least {{ (cutoff*100)|int }}%.</p>
+  {% endif %}
+ </aside>
+</section>
+{% endblock %}

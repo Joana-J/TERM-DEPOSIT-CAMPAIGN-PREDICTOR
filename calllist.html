@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Call list{% endblock %}
+{% block body %}
+<h1 class="pg">Make a call list</h1>
+<p class="lead">Upload a CSV of customers. SmartCall scores every row and sorts the list so the best customers are at the top.</p>
+<form method="post" enctype="multipart/form-data" class="panel upload">
+ <input type="file" name="file" accept=".csv,text/csv" aria-label="Customer CSV file" required>
+ <button class="go" name="action" value="view">Show call list</button>
+ <button class="alt" name="action" value="download">Download as CSV</button>
+ <p class="small">Needs columns like those of the bank dataset (age, job, marital, contact, month, poutcome and so on). Missing columns are filled with typical values. <a href="{{ url_for('sample') }}">Download a sample file</a> to try it.</p>
+</form>
+{% if error %}<p class="err" role="alert">{{ error }}</p>{% endif %}
+{% if stats %}
+<p class="summary"><b>{{ stats.total }}</b> customers scored: <span class="badge hot">{{ stats.HOT }} HOT</span> <span class="badge warm">{{ stats.WARM }} WARM</span> <span class="badge skip">{{ stats.SKIP }} SKIP</span></p>
+<div class="tablewrap"><table>
+ <thead><tr><th>Rank</th>{% for c in rows[0] if c not in ('probability','priority','reasons') %}<th>{{ c }}</th>{% endfor %}<th>Chance</th><th>Priority</th><th>Main reasons</th></tr></thead>
+ <tbody>{% for r in rows %}<tr><td>{{ loop.index }}</td>
+  {% for k,v in r.items() if k not in ('probability','priority','reasons') %}<td>{{ v }}</td>{% endfor %}
+  <td>{{ '%.1f' % (r.probability*100) }}%</td><td><span class="badge {{ r.priority|lower }}">{{ r.priority }}</span></td><td>{{ r.reasons }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% if stats.total > 100 %}<p class="small">The first 100 customers are shown. Download the CSV for the full list.</p>{% endif %}
+{% endif %}
+{% endblock %}

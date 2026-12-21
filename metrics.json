@@ -1,0 +1,21 @@
+{
+ "cv_scores": {
+  "Logistic Regression": 0.789,
+  "Decision Tree": 0.777,
+  "Random Forest": 0.795,
+  "Gradient Boosting": 0.796
+ },
+ "best": "Gradient Boosting",
+ "test_auc": 0.809,
+ "accuracy": 0.819,
+ "tn": 6123,
+ "fp": 1187,
+ "fn": 303,
+ "tp": 625,
+ "total": 8238,
+ "called": 1812,
+ "subscribers": 928,
+ "profit_all": 52100,
+ "profit_smart": 221900,
+ "records": 41188
+}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block title %}About{% endblock %}
+{% block body %}
+<h1 class="pg">About SmartCall</h1>
+<div class="prose">
+<p class="lead">Banks phone customers to offer a term deposit, a savings product where money stays with the bank for a fixed period at a fixed rate. Most calls end in a no. SmartCall learns from past calls and tells staff whom to call first.</p>
+<h2>How it works</h2>
+<ol>
+<li>The model learns from {{ '{:,}'.format(m.records) }} past calls of a Portuguese bank (UCI Bank Marketing dataset).</li>
+<li>For a new customer it estimates the probability of a yes. This is a classification task with two answers, yes and no.</li>
+<li>It compares the probability with the economics of the call: a call costing Rs {{ cost }} is worth making when the chance of earning Rs {{ profit }} is at least {{ (cutoff*100)|int }}%.</li>
+<li>It places the customer in HOT (30% or more), WARM ({{ (cutoff*100)|int }}% to under 30%) or SKIP (under {{ (cutoff*100)|int }}%).</li>
+<li>It names the factors that raised the chance, by swapping each factor for a typical value and watching the score fall.</li>
+</ol>
+<h2>What makes it different</h2>
+<ul>
+<li><b>No peeking.</b> Call duration is left out because it is known only after the call. Many published results include it, which flatters them.</li>
+<li><b>Decisions, not just scores.</b> The cutoff comes from money, not from a default 50%.</li>
+<li><b>Explained.</b> Every prediction comes with plain-language reasons.</li>
+<li><b>Usable.</b> It works one customer at a time or on a whole customer file.</li>
+</ul>
+<h2>Limits to keep in mind</h2>
+<ul>
+<li>The data comes from one Portuguese bank, between 2008 and 2010. Retrain with local data before real use in India.</li>
+<li>Rs {{ cost }} per call and Rs {{ profit }} per deposit are assumed values for demonstration.</li>
+<li>A probability is an estimate, not a promise. Staff should treat the result as advice.</li>
+</ul>
+<h2>Technology</h2>
+<p>Python, pandas and scikit-learn for the model, and Flask for this website. Source files: <code>app.py</code>, <code>smartcall.py</code> and <code>train_model.py</code>.</p>
+</div>
+{% endblock %}

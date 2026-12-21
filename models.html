@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}Model results{% endblock %}
+{% block body %}
+<h1 class="pg">Model results</h1>
+<p class="lead">Four classification algorithms were trained on {{ '{:,}'.format(m.records) }} past calls. The one with the best cross-validation score, {{ m.best }}, runs this website.</p>
+<div class="two">
+ <section class="panel"><h2>Algorithm comparison</h2><p class="small">ROC-AUC with 5-fold cross validation. 0.5 is guessing and 1.0 is perfect.</p>
+  {% for name,v in m.cv_scores.items() %}
+  <div class="barrow"><span>{{ name }}</span><div class="track"><i class="{% if name==m.best %}best{% endif %}" style="width:{{ (v-0.5)/0.5*100 }}%"></i></div><b>{{ '%.3f' % v }}</b></div>
+  {% endfor %}
+ </section>
+ <section class="panel"><h2>Money, on {{ '{:,}'.format(m.total) }} unseen customers</h2><p class="small">Rs {{ profit }} profit per deposit, Rs {{ cost }} cost per call (assumed values).</p>
+  <div class="barrow"><span>Call everyone</span><div class="track"><i style="width:{{ m.profit_all/m.profit_smart*100 }}%"></i></div><b>Rs {{ '{:,}'.format(m.profit_all) }}</b></div>
+  <div class="barrow"><span>SmartCall</span><div class="track"><i class="best" style="width:100%"></i></div><b>Rs {{ '{:,}'.format(m.profit_smart) }}</b></div>
+  <p>SmartCall called {{ '{:,}'.format(m.called) }} customers and reached {{ m.tp }} of the {{ m.subscribers }} who subscribed ({{ '%.1f' % (m.tp/m.subscribers*100) }}%).</p>
+ </section>
+</div>
+<div class="two">
+ <section class="panel"><h2>Test scores</h2>
+  <table class="kv"><tr><td>Test ROC-AUC</td><td>{{ m.test_auc }}</td></tr><tr><td>Accuracy at the {{ (cutoff*100)|int }}% cutoff</td><td>{{ '%.1f' % (m.accuracy*100) }}%</td></tr></table>
+  <p class="small">Saying no for every customer would score about 88.7% accuracy and find nobody. That is why this project judges the model by subscribers reached and by profit.</p></section>
+ <section class="panel"><h2>Confusion matrix</h2>
+  <table class="cm"><tr><th></th><th>Not called</th><th>Called</th></tr>
+  <tr><th>Said no</th><td>{{ '{:,}'.format(m.tn) }}</td><td>{{ '{:,}'.format(m.fp) }}</td></tr>
+  <tr><th>Said yes</th><td>{{ m.fn }}</td><td class="hit">{{ m.tp }}</td></tr></table></section>
+</div>
+{% endblock %}

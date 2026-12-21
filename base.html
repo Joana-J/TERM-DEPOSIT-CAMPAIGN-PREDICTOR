@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}SmartCall{% endblock %} | Term Deposit Campaign Predictor</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+<header class="top"><div class="wrap bar">
+ <a class="brand" href="{{ url_for('predict') }}"><b>SmartCall</b><span>Term deposit campaign predictor</span></a>
+ <nav>
+  <a href="{{ url_for('predict') }}" {% if page=='predict' %}aria-current="page"{% endif %}>Predict</a>
+  <a href="{{ url_for('call_list') }}" {% if page=='call' %}aria-current="page"{% endif %}>Call list</a>
+  <a href="{{ url_for('models') }}" {% if page=='models' %}aria-current="page"{% endif %}>Model results</a>
+  <a href="{{ url_for('about') }}" {% if page=='about' %}aria-current="page"{% endif %}>About</a>
+ </nav></div></header>
+<main class="wrap">{% block body %}{% endblock %}</main>
+<footer><div class="wrap">Mini project, Kalaignar Karunanidhi Institute of Technology. Data: UCI Bank Marketing dataset (Moro, Cortez and Rita). Written in Python with Flask and scikit-learn.</div></footer>
+</body></html>
